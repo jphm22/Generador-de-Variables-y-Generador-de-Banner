@@ -9,18 +9,40 @@ let lineas=texto.split("\n");
 
 let variables=[];
 let actual=null;
+let tipoActual="categorical [1..]"; // por defecto RU
 
 for(let linea of lineas){
 
 linea=linea.trim();
 
+//////////////////////////////
+// DETECTAR TIPO VARIABLE
+//////////////////////////////
+if(linea.startsWith("TIPO VAR")){
+
+if(linea.includes("(RM)")){
+tipoActual="categorical [1..]";
+}else{
+tipoActual="categorical [1..1]";
+}
+
+continue;
+}
+
+//////////////////////////////
+// DETECTAR VARIABLE
+//////////////////////////////
 if(linea.startsWith("VARIABLE")){
 
 if(actual) variables.push(actual);
 
 let nombre=linea.split(/\s+/)[1];
 
-actual={nombre:nombre,valores:[]};
+actual={
+nombre:nombre,
+valores:[],
+tipo:tipoActual
+};
 
 continue;
 }
@@ -46,12 +68,16 @@ actual.valores.push({codigo,etiqueta});
 
 if(actual) variables.push(actual);
 
+//////////////////////////////
+// GENERAR SALIDA
+//////////////////////////////
+
 let resultado="";
 
 variables.forEach(v=>{
 
 resultado+=`${v.nombre} "${v.nombre}"\n`;
-resultado+=`    categorical [1..1]\n`;
+resultado+=`    ${v.tipo}\n`;
 resultado+=`    {\n`;
 
 v.valores.forEach((val,i)=>{
